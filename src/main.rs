@@ -1,5 +1,6 @@
 
 use macroquad::prelude::*;
+use macroquad::rand::gen_range;
 
 const BACKGROUND: Color = Color::from_hex(0x101114);
 const SIDEBAR: Color = Color::from_hex(0x191B20);
@@ -12,10 +13,16 @@ const ACCENT: Color = Color::from_hex(0x65B9D2);
 const ACCENT_HOVER: Color = Color::from_hex(0x82CBE0);
 
 const BORDER: Color = Color::from_hex(0x30343C);
+const PARTICLE: Color = Color::from_hex(0xE1E5E5);
 
 const SIDEBAR_RATIO: f32 = 0.23;
 const SIDEBAR_MIN: f32 = 260.0;
 const SIDEBAR_MAX: f32 = 360.0;
+
+struct Particle {
+    x: f32,
+    y: f32
+}
 
 struct Rect {
     x: f32,
@@ -254,6 +261,43 @@ fn draw_slider(
     );
 }
 
+
+// =========================
+// DRAW PARTICLE
+// =========================
+
+fn draw_particles(
+    particles: &Vec<Particle>,
+    color: &Color
+) {
+    for particle in particles {
+        draw_circle(
+            particle.x,
+            particle.y,
+            3.0,
+            *color
+        );
+    }
+}
+
+fn create_particles(
+    area_width: f32,
+    area_height: f32,
+    start_x: f32,
+    start_y: f32,
+    count: usize,
+    particles: &mut Vec<Particle>
+) {
+    while particles.len() < count {
+        let x = gen_range(start_x, start_x + area_width);
+        let y = gen_range(start_y, start_y + area_height);
+
+        particles.push(Particle { x, y });
+    }
+
+    particles.truncate(count);
+}
+
 // =========================
 // MAIN
 // =========================
@@ -263,6 +307,7 @@ async fn main() {
     let mut particle_count = 500.0;
     let mut particle_speed = 1.0;
     let mut show_trails = true;
+    let mut particles:Vec<Particle> = Vec::new();
 
     let mut particle_slider_active = false;
     let mut speed_slider_active = false;
@@ -375,9 +420,39 @@ async fn main() {
             },
             &mut particle_count,
             100.0,
-            2000.0,
+            20000.0,
             &mut particle_slider_active,
         );
+
+
+        draw_slider(
+            "Particles",
+            &format!("{:.0}", particle_count),
+            Rect {
+                x: padding,
+                y: 108.0,
+                width: element_width,
+                height: 42.0,
+            },
+            &mut particle_count,
+            100.0,
+            20000.0,
+            &mut particle_slider_active,
+        );
+
+        let width_area = window_width - sidebar_width;
+        let height_area = window_height + 60.0;
+
+        create_particles(
+            width_area,
+            height_area,
+            sidebar_width,
+            60.0,
+            particle_count as usize,
+            &mut particles
+        );
+
+        draw_particles(&particles, &PARTICLE);
 
         draw_slider(
             "Speed",
@@ -428,11 +503,6 @@ async fn main() {
         // =========================
         // SIMULATION
         // =========================
-
-
-
-
-
 
 
 
